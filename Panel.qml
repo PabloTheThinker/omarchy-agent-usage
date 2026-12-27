@@ -2568,7 +2568,7 @@ Panel {
     active: root.ringBlocked
     tooltipText: {
       var segments = root.usageSnapshot.segments || []
-      if (segments.length === 0) return "Agents"
+      if (segments.length === 0) return "Agent Usage"
       var parts = []
       for (var i = 0; i < segments.length; i++) {
         var used = Math.round(root.clamp(Number(segments[i].percent) || 0, 0, 1) * 100)
@@ -2701,7 +2701,7 @@ Panel {
             width: parent.width
             title: root.setupShown ? root.addProviderEntry.providerName
               : root.picking || root.addStage === "more" ? (root.blankSlate ? Commons.I18n.t("agents.setUpTitle") : Commons.I18n.t("agents.addTitle"))
-              : Commons.I18n.t("agents.title")
+              : "Agent Usage"
             meta: root.heroPhrase
             foreground: root.foreground
             fontFamily: root.fontFamily

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "pablothethinker.agent-limits",
-  "name": "Agent Limits",
+  "name": "Agent Usage",
   "version": "1.1.0",
   "author": "PabloTheThinker",
   "license": "MIT",
@@ -14,7 +14,7 @@
     "barWidget": "Panel.qml"
   },
   "barWidget": {
-    "displayName": "Agent Limits",
+    "displayName": "Agent Usage",
     "description": "One bar icon. Now and Week are equal shares of each agent's own window. A weekly-only agent stays out of Now.",
     "category": "AI",
     "aliases": [

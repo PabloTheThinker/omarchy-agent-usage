@@ -1,9 +1,9 @@
-# Agent Limits
+# Agent Usage
 
 Check your AI coding limits from the [Omarchy](https://github.com/omacom/omarchy) bar. See which accounts still have room, when each limit resets, and how much of your short-term and weekly allowances you’ve used.
 
 <p align="center">
-  <img src="docs/agent-limits.png" width="475" alt="Agent Limits showing 60% used now and 44% this week, with usage bars and reset times for Claude, Codex, and Cursor">
+  <img src="docs/agent-usage.png" width="475" alt="Agent Usage showing 60% used now and 44% this week, with usage bars and reset times for Claude, Codex, and Cursor">
   <br>
   <em>Sample data. Claude and Codex report both windows. Cursor reports only weekly usage.</em>
 </p>
@@ -16,13 +16,13 @@ On **Omarchy 4.6 or newer**, run
 omarchy plugin add https://github.com/PabloTheThinker/omarchy-agent-usage.git --enable --yes
 ```
 
-Click the new bar icon to open Agent Limits. If you need to add an account, click **+**. You can also open the panel from a terminal or keybinding.
+Click the new bar icon to open Agent Usage. If you need to add an account, click **+**. You can also open the panel from a terminal or keybinding.
 
 ```bash
 omarchy-shell shell summon pablothethinker.agent-limits
 ```
 
-Agent Limits can run alongside the stock Agents widget. To keep just the Agent Limits icon, disable the stock widget.
+Agent Usage can run alongside the stock Agents widget. To keep just the Agent Usage icon, disable the stock widget.
 
 ```bash
 omarchy plugin disable omarchy.agents
