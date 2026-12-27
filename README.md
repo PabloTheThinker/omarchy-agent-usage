@@ -10,6 +10,8 @@ Check your AI coding limits from the [Omarchy](https://github.com/omacom/omarchy
 
 ## Install
 
+If you installed the plugin under its previous ID, disable the old widget before installing Agent Usage. Update any custom shortcuts to use the new plugin ID, `pablothethinker.agent-usage`.
+
 On **Omarchy 4.6 or newer**, run
 
 ```bash
@@ -19,7 +21,7 @@ omarchy plugin add https://github.com/PabloTheThinker/omarchy-agent-usage.git --
 Click the new bar icon to open Agent Usage. If you need to add an account, click **+**. You can also open the panel from a terminal or keybinding.
 
 ```bash
-omarchy-shell shell summon pablothethinker.agent-limits
+omarchy-shell shell summon pablothethinker.agent-usage
 ```
 
 Agent Usage can run alongside the stock Agents widget. To keep just the Agent Usage icon, disable the stock widget.
