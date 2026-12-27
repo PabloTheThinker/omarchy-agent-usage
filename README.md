@@ -70,14 +70,20 @@ These totals give each account equal weight regardless of plan size. Each provid
 
 ## Bar controls
 
+<p align="center">
+  <img src="docs/usage-ring.png" width="128" alt="Enlarged Agent Usage bar icon with a red upper-right segment and two partially filled white segments">
+  <br>
+  <em>Sample usage, clockwise from the top — Claude 95%, Codex 40%, Cursor 60%.</em>
+</p>
+
+Each account gets an equal segment of the ring. The filled part shows how much of its fullest window it has used. A segment changes color at 90%, so you can see when one account is near its limit while others still have room.
+
 | Action | Result |
 | --- | --- |
 | Hover | See each agent’s fullest window and usage percentage |
 | Left-click | Open or close the panel |
 | Middle-click or press **R** in the panel | Refresh usage |
 | Right-click | Launch your default agent |
-
-The ring gives each agent one slice based on its fullest window. Each slice changes color at 90% usage. The whole icon changes color when every slice reaches 90%.
 
 ## Settings and data
 
