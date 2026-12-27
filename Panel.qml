@@ -1619,9 +1619,12 @@ Panel {
 
   function windowTitle(label) {
     var text = String(label || "").toLowerCase()
-    if (text.indexOf("month") >= 0) return "Monthly"
+    // Codex can send an untitled "720h window". Match the collector's
+    // 28-day cutoff for model-specific monthly allowances.
+    var span = windowSpanMs(label)
+    if (span >= 28 * 24 * 3600 * 1000) return "Monthly"
     if (windowIsLong(text)) return "Weekly"
-    if (text.indexOf("session") >= 0 || windowSpanMs(label) > 0) return "Session"
+    if (text.indexOf("session") >= 0 || span > 0) return "Session"
     var plain = String(label || "").replace(/\s*\(.*\)\s*/, "").trim()
     return plain === "" ? "Limit" : plain
   }
@@ -2018,7 +2021,8 @@ Panel {
     }
     var filledSum = 0
     for (var r = 0; r < filledRaw.length; r++) filledSum += filledRaw[r]
-    var total = Math.round(filledSum)
+    // Remove floating-point noise before rounding a half point (0.29 * 50).
+    var total = Math.round(Number(filledSum.toFixed(10)))
     var filled = apportion(filledRaw, total)
     var parts = []
     for (var p = 0; p < segments.length; p++) {
@@ -2195,13 +2199,19 @@ Panel {
   // so the words sit on the same right edge as the shares under them.
   readonly property real shareColWidth: Style.space(36)
   readonly property real shareColGap: Style.space(6)
-  readonly property real resetColWidth: Math.ceil(resetColMetrics.advanceWidth)
+  // Reserve space for all three localized countdown formats. Keep the
+  // original meter width when translations need a wider reset column.
+  readonly property real resetColWidth: Math.ceil(Math.max(
+    resetColMetrics.advanceWidth(formatDuration(59 * 60000)),
+    resetColMetrics.advanceWidth(formatDuration((23 * 60 + 59) * 60000)),
+    resetColMetrics.advanceWidth(formatDuration((30 * 24 + 23) * 3600000))
+  ))
+  readonly property real extraResetWidth: Math.max(0, resetColWidth - valueColumnWidth)
 
-  TextMetrics {
+  FontMetrics {
     id: resetColMetrics
     font.family: root.fontFamily
     font.pixelSize: Style.font.bodySmall
-    text: "00h 00m"
   }
   readonly property bool weekShares: usageSnapshot.weekCounter && usageSnapshot.weekCounter.total >= 0
 
@@ -2590,7 +2600,7 @@ Panel {
     bar: root.bar
     open: root.opened
     focusTarget: root.openFocusItem
-    contentWidth: panel.fittedContentWidth(Style.space(380))
+    contentWidth: panel.fittedContentWidth(Style.space(380) + root.extraResetWidth)
     contentHeight: panel.fittedContentHeight(panel.loadedContentHeight, Style.space(860))
 
     content: PanelKeyCatcher {
@@ -4747,6 +4757,7 @@ Panel {
       anchors.verticalCenter: parent.verticalCenter
       textFormat: Text.PlainText
       horizontalAlignment: Text.AlignRight
+      elide: Text.ElideRight
       text: compact.resetMs > 0 ? root.formatDuration(compact.resetMs) : ""
       color: root.dim
       font.family: root.fontFamily

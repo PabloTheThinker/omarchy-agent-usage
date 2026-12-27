@@ -2,6 +2,13 @@
 
 See the README for what the panel does. Newest entries first.
 
+## Unreleased
+
+### Fixed
+- Monthly Codex limits such as `720h window` stay visible and count toward neither Now nor Week.
+- An average of 14.5% from sessions at 0% and 29% now rounds to 15%.
+- Long translated reset countdowns have room beside the contribution columns.
+
 ## [2026-12-27] — Public plugin
 
 ### Added
