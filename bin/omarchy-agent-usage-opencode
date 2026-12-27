@@ -1,0 +1,143 @@
+#!/usr/bin/env python3
+# Adds the Zen free-model meter to the stock OpenCode usage record.
+# Go windows still come from the packaged collector. OpenCode does not
+# publish a remaining free count, so this meter stays empty until a request
+# is refused, then fills, unless a recent day actually hit the limit: that
+# day's completed requests become the scale until the next refusal.
+import json
+import os
+import sqlite3
+import subprocess
+import sys
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+STOCK = "/usr/bin/omarchy-agent-usage-opencode"
+
+
+def opencode_db():
+    configured = os.environ.get("OPENCODE_DB", "").strip()
+    if configured:
+        return Path(os.path.expanduser(configured))
+    data = os.environ.get("XDG_DATA_HOME", "").strip()
+    root = Path(data) if data else Path.home() / ".local" / "share"
+    return root / "opencode" / "opencode.db"
+
+
+def load_free_rows(path):
+    if not path.is_file():
+        return []
+    try:
+        conn = sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True, timeout=2)
+    except sqlite3.Error:
+        return []
+    try:
+        conn.execute("PRAGMA query_only = ON")
+        rows = conn.execute("SELECT time_created, data FROM session_message").fetchall()
+    except sqlite3.Error:
+        return []
+    finally:
+        conn.close()
+    out = []
+    for created, raw in rows:
+        try:
+            data = json.loads(raw)
+        except Exception:
+            continue
+        model = data.get("model") if isinstance(data, dict) else None
+        if not isinstance(model, dict):
+            continue
+        model_id = str(model.get("id") or "")
+        provider = str(model.get("providerID") or "")
+        if provider not in ("opencode", "opencode-go") or not model_id.endswith("-free"):
+            continue
+        try:
+            stamp = int(created)
+        except (TypeError, ValueError):
+            continue
+        error = data.get("error") if isinstance(data.get("error"), dict) else {}
+        refused = error.get("type") == "provider.free-limit"
+        retry = error.get("retryAfterMs")
+        try:
+            retry_ms = int(retry) if retry is not None else 0
+        except (TypeError, ValueError):
+            retry_ms = 0
+        completed = bool(data.get("finish")) and not refused
+        out.append((stamp, refused, retry_ms, completed))
+    return out
+
+
+def free_limit(now):
+    rows = load_free_rows(opencode_db())
+    if not rows:
+        return None
+    utc = timezone.utc
+    today = datetime.fromtimestamp(now, utc).date()
+    by_day = {}
+    latest_refusal = None
+    for stamp, refused, retry_ms, completed in rows:
+        moment = datetime.fromtimestamp(stamp / 1000, utc)
+        day = moment.date()
+        bucket = by_day.setdefault(day, {"ok": 0})
+        if completed:
+            bucket["ok"] += 1
+        if refused and (latest_refusal is None or stamp > latest_refusal[0]):
+            latest_refusal = (stamp, retry_ms)
+    cap = 0
+    for day in sorted(by_day, reverse=True):
+        if (today - day).days > 21:
+            break
+        count = by_day[day]["ok"]
+        refused_day = any(refused and datetime.fromtimestamp(stamp / 1000, utc).date() == day for stamp, refused, _, _ in rows)
+        if refused_day and count >= 10:
+            cap = count
+            break
+    today_ok = by_day.get(today, {}).get("ok", 0)
+    limited = False
+    reset_at = None
+    if latest_refusal is not None:
+        stamp, retry_ms = latest_refusal
+        reset_ms = stamp + retry_ms if retry_ms > 0 else 0
+        success_after = any(completed and item_stamp > stamp for item_stamp, _, _, completed in rows)
+        if reset_ms > now * 1000 and not success_after:
+            limited = True
+            reset_at = datetime.fromtimestamp(reset_ms / 1000, utc)
+    if reset_at is None:
+        tomorrow = datetime.combine(today + timedelta(days=1), datetime.min.time(), utc)
+        reset_at = tomorrow
+    if limited:
+        percent = 1.0
+    elif cap > 0:
+        percent = min(0.95, today_ok / cap)
+    else:
+        percent = 0.0
+    return {
+        "label": "24h window",
+        "title": "Free",
+        "percent": percent,
+        "resetsAt": reset_at.isoformat(),
+    }
+
+
+def main():
+    probe = subprocess.run([STOCK, *sys.argv[1:]], capture_output=True, text=True)
+    if probe.stderr:
+        sys.stderr.write(probe.stderr)
+    if probe.returncode != 0 or not probe.stdout.strip():
+        sys.exit(probe.returncode or 1)
+    record = json.loads(probe.stdout)
+    limits = record.get("limits")
+    if not isinstance(limits, list):
+        limits = []
+        record["limits"] = limits
+    window = free_limit(datetime.now(timezone.utc).timestamp())
+    if window is not None and not any(str(item.get("title") or "") == "Free" for item in limits if isinstance(item, dict)):
+        limits.append(window)
+    if not str(record.get("tierLabel") or "").strip() and window is not None:
+        record["tierLabel"] = "Free"
+    json.dump(record, sys.stdout, separators=(",", ":"))
+    sys.stdout.write("\n")
+
+
+if __name__ == "__main__":
+    main()

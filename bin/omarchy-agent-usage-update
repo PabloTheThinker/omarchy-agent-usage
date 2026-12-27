@@ -1,0 +1,91 @@
+#!/usr/bin/env bash
+# Patched usage update: Grok Build can store cursor::session before xAI in auth.json.
+set -euo pipefail
+
+PLUGIN_BIN="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+OMARCHY_PATH="${OMARCHY_PATH:-/usr/share/omarchy}"
+
+USAGE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/omarchy/agents/usage"
+mkdir -p "$USAGE_DIR"
+
+flags=()
+only=()
+declare -A excluded
+
+while (( $# > 0 )); do
+  case "$1" in
+  --force | --limits-only) flags+=("$1") ;;
+  --except)
+    [[ -n ${2:-} ]] || { echo "--except needs an agent" >&2; exit 1; }
+    excluded[$2]=1
+    shift
+    ;;
+  *) only+=("$1") ;;
+  esac
+  shift
+done
+
+wanted() {
+  local agent="$1"
+  [[ -n ${excluded[$agent]+x} ]] && return 1
+  (( ${#only[@]} == 0 )) && return 0
+  local candidate
+  for candidate in "${only[@]}"; do
+    [[ $candidate == "$agent" ]] && return 0
+  done
+  return 1
+}
+
+collect() {
+  local collector="$1" agent="$2"
+  local record tmp
+  chrt --idle -p 0 "$BASHPID" 2>/dev/null
+  ionice -c 3 -p "$BASHPID" 2>/dev/null
+  if ! record=$("$collector" "${flags[@]}") || [[ -z $record ]] || ! jq -e . >/dev/null 2>&1 <<<"$record"; then
+    echo "omarchy-agent-usage-update: $agent collector failed" >&2
+    return 1
+  fi
+  tmp=$(mktemp "$USAGE_DIR/.$agent.XXXXXX")
+  printf '%s\n' "$record" >"$tmp"
+  mv "$tmp" "$USAGE_DIR/$agent.json"
+}
+
+accounts_dir="${XDG_STATE_HOME:-$HOME/.local/state}/omarchy/agents/accounts"
+if [[ -d $accounts_dir ]]; then
+  "$OMARCHY_PATH/bin/omarchy-agent-account-state" refresh
+fi
+
+export OMARCHY_AGENT_USAGE_REFRESH_AT=${EPOCHREALTIME/,/.}
+
+max_jobs=2
+pids=()
+for collector in "$OMARCHY_PATH"/bin/omarchy-agent-usage-*; do
+  [[ -x $collector ]] || continue
+  agent="${collector##*/omarchy-agent-usage-}"
+  [[ $agent == "update" ]] && continue
+  wanted "$agent" || continue
+  if [[ $agent == grok && -x $PLUGIN_BIN/omarchy-agent-usage-grok ]]; then
+    collector="$PLUGIN_BIN/omarchy-agent-usage-grok"
+  fi
+  if [[ $agent == opencode && -x $PLUGIN_BIN/omarchy-agent-usage-opencode ]]; then
+    collector="$PLUGIN_BIN/omarchy-agent-usage-opencode"
+  fi
+  while (( $(jobs -pr | wc -l) >= max_jobs )); do
+    wait -n
+  done
+  collect "$collector" "$agent" &
+  pids+=($!)
+done
+
+status=0
+for pid in "${pids[@]}"; do
+  wait "$pid" || status=1
+done
+
+for agent in claude codex grok; do
+  if wanted "$agent" && [[ -f $accounts_dir/$agent.json ]]; then
+    "$OMARCHY_PATH/bin/omarchy-agent-account-state" alert "$agent"
+  fi
+done
+
+exit $status
