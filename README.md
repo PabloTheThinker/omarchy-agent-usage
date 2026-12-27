@@ -13,7 +13,7 @@ Check your AI coding limits from the [Omarchy](https://github.com/omacom/omarchy
 On **Omarchy 4.6 or newer**, run
 
 ```bash
-omarchy plugin add https://github.com/PabloTheThinker/omarchy-agent-limits.git --enable --yes
+omarchy plugin add https://github.com/PabloTheThinker/omarchy-agent-usage.git --enable --yes
 ```
 
 Click the new bar icon to open Agent Limits. If you need to add an account, click **+**. You can also open the panel from a terminal or keybinding.
