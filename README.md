@@ -22,7 +22,7 @@ This plugin does not pool tokens across agents or machines. Synced aggregation s
 Omarchy 4.6 or newer.
 
 ```bash
-omarchy plugin add https://github.com/PabloTheThinker/omarchy-agent-limits.git --enable --yes
+omarchy plugin add https://github.com/PabloTheThinker/omarchy-agent-usage.git --enable --yes
 ```
 
 The plugin id is `pablothethinker.agent-limits`. It sits beside the stock Agents widget. Disable the stock one if you want a single icon:

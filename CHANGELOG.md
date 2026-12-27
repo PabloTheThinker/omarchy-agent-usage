@@ -14,5 +14,5 @@ See the README for what the panel does. Newest entries first.
 - The bottom Make something cool row ships off (`starterShown` is false). Set it to true in `Panel.qml` to show Theme, Plugin, App, and Game.
 
 ### Accomplished
-- Install: `omarchy plugin add https://github.com/PabloTheThinker/omarchy-agent-limits.git --enable --yes`
+- Install: `omarchy plugin add https://github.com/PabloTheThinker/omarchy-agent-usage.git --enable --yes`
 - Plugin id: `pablothethinker.agent-limits`
