@@ -1,39 +1,33 @@
 # Agent Usage
 
-Check your AI coding limits from the [Omarchy](https://github.com/omacom/omarchy) bar. See which accounts still have room, when each limit resets, and how much of your short-term and weekly allowances you’ve used.
+See which AI coding account has room for your next prompt. Open the ring in your [Omarchy](https://github.com/omacom/omarchy) bar to check session limits, weekly usage, and reset times.
 
-| Limits | Tokens · 7 days |
-| :---: | :---: |
-| ![Limits showing 60% used now and 44% this week, with reset times for each account](docs/agent-usage.png) | ![Tokens showing a seven-day chart and 840,000 tokens split between Claude (48%), Codex (37%), and Cursor (15%)](docs/agent-usage-tokens.png) |
+[Install](#install) · [Read the limits](#read-the-limits) · [Tokens](#tokens) · [Bar controls](#bar-controls) · [Compare with stock Agents](#how-agent-usage-differs-from-stock-omarchy-agents)
 
-*Both views use sample data. Cursor reports only a weekly limit, but its tokens still count toward the seven-day total.*
+<p align="center">
+  <a href="docs/agent-usage.png"><img src="docs/agent-usage.png" width="640" alt="Limits tab. Claude has used its full session and resets in 1 hour 35 minutes. Codex has used 20% of its session. Overall usage is 60% now and 44% this week."></a>
+</p>
 
-## How Agent Usage differs from stock Omarchy Agents
+**Claude has hit its session limit. Codex still has 80% left.** The 60% at the top is the average used across both sessions. All screenshots use sample data. Select an image to see it full size.
 
-### Compare limits across accounts
+## Read the limits
 
-- **Now and Week totals** show short-term and weekly usage side by side.
-- **Equal weighting** gives each account that reports a window an equal share of its 100 points, regardless of plan size.
-- **Account contributions** show how many points each account adds to each total. The meter still shows how much of its own allowance it has used.
-- **Separate time windows** keep weekly-only accounts out of Now. Monthly limits stay visible and count toward neither total.
-- **OpenCode Free** adds an estimated meter for free models alongside paid allowances.
+The **meter** shows how much of an account’s own allowance it has used. The **number beside it** shows how many points it adds to the total. The **countdown** tells you when that allowance resets.
 
-### Spot limits before you hit them
+| Account | Session used | Weekly used |
+| --- | ---: | ---: |
+| Claude | **100%** | 48% |
+| Codex | 20% | 24% |
+| Cursor | — | 60% |
+| **Average used** | **60% Now** | **44% Week** |
 
-- **A segmented bar icon** gives each reporting account a slice of the ring based on its fullest window.
-- **Usage warnings** highlight individual slices at 90%. The whole icon changes color only when every slice reaches that threshold.
-- **Pace markers** show how much of the window has elapsed. If the meter extends past the marker, you’re using your allowance faster than an even pace.
+- **Now** splits 100 points between the two accounts reporting short windows. Claude fills all 50 of its points. Codex uses 20% of its 50 points, adding 10.
+- **Week** includes all three accounts. Claude contributes 16 points, Codex 8, and Cursor 20.
+- **A blank cell** means the window doesn’t count toward that total. **0%** means it counts and contributes zero displayed points.
 
-### Explore usage in the panel
-
-- **Limits and Tokens tabs** let you switch views while keeping your account list in sight.
-- **Today and 7 days** show token totals, a daily chart, and the top agents’ token counts and shares.
-- **Aligned columns** put contributions and reset countdowns beside each meter. Hover for exact usage and pace details when available.
-- **Per-agent shortcuts** stay available while the bottom row of starter shortcuts is hidden by default.
+Hover over a meter for the exact percentage. The small tick marks how much of the window has elapsed. If the fill passes the tick, you’re using the allowance faster than an even pace.
 
 ## Install
-
-If you installed the plugin under its previous ID, disable the old widget before installing Agent Usage. Update any custom shortcuts to use the new plugin ID, `pablothethinker.agent-usage`.
 
 On **Omarchy 4.6 or newer**, run
 
@@ -53,30 +47,23 @@ Agent Usage can run alongside the stock Agents widget. To keep just the Agent Us
 omarchy plugin disable omarchy.agents
 ```
 
-## Read the limits
+If you installed an earlier version under a different ID, disable the old widget and update any shortcuts to use `pablothethinker.agent-usage`.
 
-Each **bar** shows how much of that account’s own allowance is used. The **number beside it** shows how many points the account contributes to the total at the top. The countdown shows when that allowance resets.
+## Tokens
 
-Each column divides 100 points evenly among the accounts that report that window. The screenshot shows how this works.
+Choose **Today** or **7 days** to see token counts and each agent’s share. In this example Claude accounts for 48% of the 840,000 tokens used over seven days. The limits stay visible below the chart.
 
-| Column | What counts | Example |
-| --- | --- | --- |
-| **Now** | Short windows such as a session or free day | Claude contributes 40 points and Codex contributes 20, for **60%**. |
-| **Week** | Weekly windows | Claude contributes 16 points, Codex 8 and Cursor 20, for **44%**. |
-
-Claude has used 80% of its session. With two accounts reporting sessions, each gets 50 points, so Claude contributes **80% × 50 = 40 points**. Cursor’s blank Now cell means it has no short window. A **0%** cell means the account counts but contributes zero displayed points.
-
-These totals give each account equal weight regardless of plan size. Each provider still enforces its own limits. One account can run out while the others have plenty left.
+<p align="center">
+  <a href="docs/agent-usage-tokens.png"><img src="docs/agent-usage-tokens.png" width="560" alt="Seven-day token chart showing Claude at 403,000 tokens, Codex at 311,000 and Cursor at 126,000."></a>
+</p>
 
 ## Bar controls
 
 <p align="center">
-  <img src="docs/usage-ring.png" width="128" alt="Enlarged Agent Usage bar icon with a red upper-right segment and two partially filled white segments">
-  <br>
-  <em>Sample usage, clockwise from the top — Claude 95%, Codex 40%, Cursor 60%.</em>
+  <a href="docs/usage-ring.png"><img src="docs/usage-ring.png" width="136" alt="Enlarged usage ring with one full pink segment and two partially filled white segments."></a>
 </p>
 
-Each account gets an equal segment of the ring. The filled part shows how much of its fullest window it has used. A segment changes color at 90%, so you can see when one account is near its limit while others still have room.
+Each segment tracks an account’s fullest window. Clockwise from the top, the ring shows **Claude at 100%**, **Codex at 24%**, and **Cursor at 60%**. Codex’s weekly usage is slightly higher than its session usage, so the ring shows its weekly figure.
 
 | Action | Result |
 | --- | --- |
@@ -84,6 +71,16 @@ Each account gets an equal segment of the ring. The filled part shows how much o
 | Left-click | Open or close the panel |
 | Middle-click or press **R** in the panel | Refresh usage |
 | Right-click | Launch your default agent |
+
+## How Agent Usage differs from stock Omarchy Agents
+
+- **Now and Week** give each reporting account equal weight, regardless of plan size. Each provider still enforces its own limits.
+- **Contribution columns** show how each account affects the totals. Weekly-only accounts stay out of Now. Monthly limits remain visible and count toward neither total.
+- **A segmented ring** highlights an account at 90% usage. The whole icon changes color when every reporting account reaches that threshold.
+- **Pace markers and reset times** help you judge whether your allowance will last.
+- **The Tokens tab** adds a daily chart and a per-agent breakdown for today or the last seven days.
+- **OpenCode Free** adds an estimated free-model meter alongside paid allowances.
+- **Per-agent shortcuts** remain available with the bottom starter row hidden by default.
 
 ## Settings and data
 
