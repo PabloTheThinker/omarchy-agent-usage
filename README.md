@@ -49,6 +49,16 @@ omarchy plugin disable omarchy.agents
 
 If you installed an earlier version under a different ID, disable the old widget and update any shortcuts to use `pablothethinker.agent-usage`.
 
+## Support for new agents
+
+**Agent Usage automatically discovers new agents when Omarchy provides a compatible usage collector.** Once the collector reports data, the panel picks it up on refresh. You don’t need to edit the plugin or add the agent to a list.
+
+- **Now and Week** recalculate automatically. Each account gets an equal share of the windows it reports.
+- **The bar ring** adds a segment for each account that reports a limit.
+- **Token history and reset countdowns** appear when the collector supplies those details.
+
+To check for a newly added agent right away, open the panel and press **R**.
+
 ## Tokens
 
 Choose **Today** or **7 days** to see token counts and each agent’s share. In this example Claude accounts for 48% of the 840,000 tokens used over seven days. The limits stay visible below the chart.
