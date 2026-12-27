@@ -2,11 +2,11 @@
 
 Check your AI coding limits from the [Omarchy](https://github.com/omacom/omarchy) bar. See which accounts still have room, when each limit resets, and how much of your short-term and weekly allowances you’ve used.
 
-<p align="center">
-  <img src="docs/agent-usage.png" width="475" alt="Agent Usage showing 60% used now and 44% this week, with usage bars and reset times for Claude, Codex, and Cursor">
-  <br>
-  <em>Sample data. Claude and Codex report both windows. Cursor reports only weekly usage.</em>
-</p>
+| Limits | Tokens · 7 days |
+| :---: | :---: |
+| ![Limits showing 60% used now and 44% this week, with reset times for each account](docs/agent-usage.png) | ![Tokens showing a seven-day chart and 840,000 tokens split between Claude (48%), Codex (37%), and Cursor (15%)](docs/agent-usage-tokens.png) |
+
+*Both views use sample data. Cursor reports only a weekly limit, but its tokens still count toward the seven-day total.*
 
 ## How Agent Usage differs from stock Omarchy Agents
 
