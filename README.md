@@ -1,67 +1,69 @@
 # Agent Limits
 
-See CHANGELOG.md for session history.
+Check your AI coding limits from the [Omarchy](https://github.com/omacom/omarchy) bar. See which accounts still have room, when each limit resets, and how much of your short-term and weekly allowances you’ve used.
 
-An [Omarchy](https://github.com/omacom/omarchy) bar panel for every AI agent on the machine. It is the stock Agents plugin, plus a limits counter that adds up.
-
-Now and Week are each 100 points, split in equal shares across the agents that report that window. A share fills with how much of that window is used. One agent at its limit fills only its own share. The headline turns urgent when the sum reaches 90.
-
-| Figure | What it counts |
-| --- | --- |
-| Now | The short window: a session, or a free-day meter. Weekly and monthly windows stay out. |
-| Week | The window titled Weekly. An agent with no weekly window stays out. |
-
-A blank cell means that agent is not part of that figure. A `0%` cell means it is part of the figure and currently unused. Cursor, which only reports a week, stays blank under Now and counts under Week. The bar ring still uses each agent's fullest window, in equal slices. A slice is urgent at 90% or more. The whole icon is urgent only when every slice is.
-
-The OpenCode collector keeps the stock Go windows and adds a Free meter for `*-free` models. It stays empty until the account is refused for the free limit, then fills for the rest of that UTC day. The Grok collector is the packaged one, with a small sign-in refresh fix.
-
-This plugin does not pool tokens across agents or machines. Synced aggregation stays off unless you turn it on in the widget settings.
+<p align="center">
+  <img src="docs/agent-limits.png" width="475" alt="Agent Limits showing 60% used now and 44% this week, with usage bars and reset times for Claude, Codex, and Cursor">
+  <br>
+  <em>Sample data. Claude and Codex report both windows. Cursor reports only weekly usage.</em>
+</p>
 
 ## Install
 
-Omarchy 4.6 or newer.
+On **Omarchy 4.6 or newer**, run
 
 ```bash
 omarchy plugin add https://github.com/PabloTheThinker/omarchy-agent-usage.git --enable --yes
 ```
 
-The plugin id is `pablothethinker.agent-limits`. It sits beside the stock Agents widget. Disable the stock one if you want a single icon:
-
-```bash
-omarchy plugin disable omarchy.agents
-```
-
-Open it from the bar icon, or:
+Click the new bar icon to open Agent Limits. If you need to add an account, click **+**. You can also open the panel from a terminal or keybinding.
 
 ```bash
 omarchy-shell shell summon pablothethinker.agent-limits
 ```
 
-## What you get
+Agent Limits can run alongside the stock Agents widget. To keep just the Agent Limits icon, disable the stock widget.
 
-- One bar icon and one panel for the agents Omarchy already collects.
-- Now and Week on one line, with the share of each window under `now` and `week`.
-- A reset countdown on the same row.
-- OpenCode's free-model day, next to Go windows when those exist.
-- Per-agent sparkles prompts. The bottom Theme / Plugin / App / Game row is off.
+```bash
+omarchy plugin disable omarchy.agents
+```
 
-To bring that bottom row back, set `starterShown` to `true` near the top of `Panel.qml`.
+## Read the limits
 
-## Layout
+Each **bar** shows how much of that account’s own allowance is used. The **number beside it** shows how many points the account contributes to the total at the top. The countdown shows when that allowance resets.
 
-| Path | Role |
+Each column divides 100 points evenly among the accounts that report that window. The screenshot shows how this works.
+
+| Column | What counts | Example |
+| --- | --- | --- |
+| **Now** | Short windows such as a session or free day | Claude contributes 40 points and Codex contributes 20, for **60%**. |
+| **Week** | Weekly windows | Claude contributes 16 points, Codex 8 and Cursor 20, for **44%**. |
+
+Claude has used 80% of its session. With two accounts reporting sessions, each gets 50 points, so Claude contributes **80% × 50 = 40 points**. Cursor’s blank Now cell means it has no short window. A **0%** cell means the account counts but contributes zero displayed points.
+
+These totals give each account equal weight regardless of plan size. Each provider still enforces its own limits. One account can run out while the others have plenty left.
+
+## Bar controls
+
+| Action | Result |
 | --- | --- |
-| `Panel.qml` | Bar icon, ring, and the limits panel |
-| `Main.qml` | Usage records and the refresh command |
-| `Agent.qml` | One usage-record watcher |
-| `collectors.py` | Shared collector plumbing from Omarchy |
-| `bin/omarchy-agent-usage-opencode` | Stock OpenCode record plus the Free meter |
-| `bin/omarchy-agent-usage-grok` | Grok record, with a lapsed access token refreshed from the local sign-in |
-| `bin/omarchy-agent-usage-update` | Writes `~/.local/state/omarchy/agents/usage/*.json` and prefers the two collectors above |
-| `docs/upstream-agents.md` | The stock Agents guide this plugin started from |
+| Hover | See each agent’s fullest window and usage percentage |
+| Left-click | Open or close the panel |
+| Middle-click or press **R** in the panel | Refresh usage |
+| Right-click | Launch your default agent |
 
-Usage records and sign-in files stay on your machine. This repo does not contain them.
+The ring gives each agent one slice based on its fullest window. Each slice changes color at 90% usage. The whole icon changes color when every slice reaches 90%.
 
-## License
+## Settings and data
 
-MIT. The Agents panel, collectors, and marks are copyright David Heinemeier Hansson / Omarchy (`omarchy.agents`). The Now / Week counter, the weekly-only Now rule, the column alignment, and the OpenCode Free meter are copyright PabloTheThinker. See `LICENSE`.
+- **Refresh** defaults to 15 minutes. Change the interval in the widget settings.
+- **OpenCode Free** estimates usage for `*-free` models from recent days when you hit the limit. Without enough history, it can show 0% even after use. An active retry countdown from a free-limit refusal fills the meter.
+- **Synced aggregation** is off by default. Turn it on and choose a shared folder to combine usage history across machines. Rate limits and balances stay separate for each account.
+- **Local records** live in `~/.local/state/omarchy/agents/usage/` by default.
+- **Starter shortcuts** are hidden by default. To show the optional Theme, Plugin, App and Game shortcuts, set `starterShown` to `true` in [Panel.qml](Panel.qml).
+
+## Credits
+
+Based on the [Omarchy Agents widget](docs/upstream-agents.md) by David Heinemeier Hansson and Omarchy. PabloTheThinker added the Now and Week counters, aligned contribution columns and OpenCode Free meter.
+
+[MIT license](LICENSE) · [Changelog](CHANGELOG.md)
