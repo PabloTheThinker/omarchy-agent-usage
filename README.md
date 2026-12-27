@@ -8,6 +8,29 @@ Check your AI coding limits from the [Omarchy](https://github.com/omacom/omarchy
   <em>Sample data. Claude and Codex report both windows. Cursor reports only weekly usage.</em>
 </p>
 
+## How Agent Usage differs from stock Omarchy Agents
+
+### Compare limits across accounts
+
+- **Now and Week totals** show short-term and weekly usage side by side.
+- **Equal weighting** gives each account that reports a window an equal share of its 100 points, regardless of plan size.
+- **Account contributions** show how many points each account adds to each total. The meter still shows how much of its own allowance it has used.
+- **Separate time windows** keep weekly-only accounts out of Now. Monthly limits stay visible and count toward neither total.
+- **OpenCode Free** adds an estimated meter for free models alongside paid allowances.
+
+### Spot limits before you hit them
+
+- **A segmented bar icon** gives each reporting account a slice of the ring based on its fullest window.
+- **Usage warnings** highlight individual slices at 90%. The whole icon changes color only when every slice reaches that threshold.
+- **Pace markers** show how much of the window has elapsed. If the meter extends past the marker, you’re using your allowance faster than an even pace.
+
+### Explore usage in the panel
+
+- **Limits and Tokens tabs** let you switch views while keeping your account list in sight.
+- **Today and 7 days** show token totals, a daily chart, and the top agents’ token counts and shares.
+- **Aligned columns** put contributions and reset countdowns beside each meter. Hover for exact usage and pace details when available.
+- **Per-agent shortcuts** stay available while the bottom row of starter shortcuts is hidden by default.
+
 ## Install
 
 If you installed the plugin under its previous ID, disable the old widget before installing Agent Usage. Update any custom shortcuts to use the new plugin ID, `pablothethinker.agent-usage`.
